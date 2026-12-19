@@ -5,7 +5,10 @@
   "scripts": {
     "start": "bun server.js",
     "dev": "bun --hot server.js",
-    "test": "bun test"
+    "test": "bun test",
+    "build": "bun build.js",
+    "preview": "bun run build && wrangler dev --local",
+    "deploy": "bun run build && wrangler deploy"
   },
   "repository": {
     "type": "git",
@@ -17,5 +20,8 @@
     "url": "https://github.com/Kirito64/CHIP-8-Emulator/issues"
   },
   "homepage": "https://github.com/Kirito64/CHIP-8-Emulator#readme",
-  "type": "module"
+  "type": "module",
+  "devDependencies": {
+    "wrangler": "4.81.1"
+  }
 }

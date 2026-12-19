@@ -10,6 +10,28 @@ Use the fullscreen button beside the program selector and Esc to exit.
 **Display & audio** offers foreground and background colours and a short test
 tone. Click **Sound off** to enable the ROM buzzer.
 
+## Cloudflare Workers
+
+The emulator runs entirely in the browser. Wrangler serves [static assets](https://developers.cloudflare.com/workers/static-assets/)
+from `dist/`. The build regenerates that directory, including all eight ROMs.
+Keep account credentials outside the repository.
+
+Run `bun install --frozen-lockfile` once for the deployment tools. Use
+`bun run preview` to build and test locally or `bun run deploy --dry-run`
+to check the package without publishing. For a manual release, authenticate
+with `bunx wrangler login` and run `bun run deploy`.
+
+For [Workers Builds](https://developers.cloudflare.com/workers/ci-cd/builds/configuration/)
+connect the GitHub repository and use the following settings.
+
+| Setting | Value |
+| --- | --- |
+| Worker name | `chip-8-emulator` |
+| Production branch | `main` |
+| Root directory | Repository root |
+| Build command | `bun run build` |
+| Deploy command | `bunx wrangler deploy` |
+
 ## Game library
 
 Choose **Library** to browse six locally bundled [CC0 games](roms/README.md).
