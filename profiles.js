@@ -1,3 +1,4 @@
+import { gameFor } from "./library.js";
 export const profiles = {
   octo: {
     shiftX: false,
@@ -25,5 +26,5 @@ export const profiles = {
   },
 };
 export function bundledProfile(name) {
-  return name === "blinky" ? "chip48" : "vip";
+  return gameFor(name)?.profile ?? (name === "blinky" ? "chip48" : "vip");
 }
