@@ -11,6 +11,42 @@ Use the fullscreen button beside the program selector and Esc to exit.
 tone. The ROM buzzer is on by default and starts after your first click or key
 press (browsers block audio until then). Click **Mute** to silence it.
 
+## Write your own programs
+
+Click **</> Code** to open the editor. Write a program in Chip C, a small
+C-style language, and press **Compile & run** (⌘/Ctrl + Enter). It compiles in
+the browser and runs at once. Start from one of the examples.
+
+```c
+sprite ball = { 0x60, 0xF0, 0xF0, 0x60 };
+
+void main() {
+  byte x = 10, y = 5;
+  while (true) {
+    draw(ball, x, y);
+    wait(1);
+    draw(ball, x, y);   // drawing again erases
+    if (key(KEY_D)) x++;
+  }
+}
+```
+
+Every value is a byte, recursion is not allowed, and built-ins such as
+`draw`, `key`, `random`, `wait` and `beep` map to CHIP-8 instructions. See
+[the language reference](compiler/LANGUAGE.md). To learn how the compiler
+turns code into bytes, read [how it works](compiler/HOW-IT-WORKS.md).
+
+The **Assembly** panel lists every instruction with its address and source
+line, and **Variables** shows which register or memory address each variable
+uses. When the program is paused or stepped, the current C line and
+instruction are highlighted. Click a line number or an assembly row to set a
+breakpoint. The editor colours the code as you type, and your code is saved
+in the browser.
+
+The compiler lives in `compiler/`: `lexer.js` (text to tokens), `parser.js`
+(tokens to syntax tree), `codegen.js` (tree to instructions and register
+allocation) and `assembler.js` (labels to addresses and bytes).
+
 ## Cloudflare Workers
 
 The emulator runs entirely in the browser. Wrangler serves [static assets](https://developers.cloudflare.com/workers/static-assets/)
@@ -125,7 +161,9 @@ package files are preserved in `legacy/` for reference.
 
 ## Tests
 
-Run `bun test` for CPU, debugger, clock and gameplay tests. Blinky's test
+Run `bun test` for CPU, debugger, clock, gameplay and compiler tests. The
+compiler tests run every operator on edge values under all three profiles and
+compare the results with JavaScript. Blinky's test
 independently decodes its tile map and compares every pixel at PC 0x232 before
 the first actors appear. The soak tests simulate 30 minutes per bundled ROM.
 The clock caps catch-up at 100 ms after a stall. To include the

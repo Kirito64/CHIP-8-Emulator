@@ -5,8 +5,9 @@ import { Chip8 } from "./cpu.js";
 import { Debugger, hex, disassemble } from "./debugger.js";
 import { profiles, bundledProfile } from "./profiles.js";
 import { codes, keys, keyIndex, chipKey } from "./keypad.js";
+import { setupEditor } from "./editor.js";
 const $ = (id) => document.getElementById(id);
-let debug, previous;
+let debug, previous, editor;
 function snapshot() {
   previous = { ram: cpu.ram.slice(), v: cpu.v.slice() };
 }
@@ -64,6 +65,7 @@ function toggle(pc) {
   if (!points.delete(pc)) points.add(pc);
   $("message").textContent = "";
   inspect();
+  editor?.refresh();
 }
 // Capture the visible address before the next frame replaces the listing.
 $("listing").onpointerdown = (e) => {
@@ -256,6 +258,11 @@ function render() {
   );
   showMemory();
   inspect();
+  editor?.update({
+    pc: cpu.pc,
+    running,
+    attached: $("rom").value === "compiled",
+  });
   sound();
 }
 function run(value, mode) {
@@ -323,11 +330,13 @@ function reset() {
   snapshot();
   run(true);
 }
-async function load(file) {
+// Compiled programs run with the Octo profile at 50 instructions per frame.
+const managed = (name) => gameFor(name) || name === "compiled";
+async function load(file, compiled = false) {
   const ticket = ++request;
   try {
     if (file?.size > 3584) throw Error("Choose a ROM of 2–3584 bytes");
-    const name = file ? "local" : $("rom").value;
+    const name = file ? (compiled ? "compiled" : "local") : $("rom").value;
     const game = gameFor(name);
     const source = file || (await fetch(game?.url ?? "/" + name));
     if (!file && !source.ok) throw Error("Could not load ROM");
@@ -336,10 +345,11 @@ async function load(file) {
     if (data.length < 2)
       throw Error("ROM must contain at least one two-byte instruction");
     overrides = {};
-    if (game || gameFor($("rom").dataset.current)) {
+    if (managed(name) || managed($("rom").dataset.current)) {
+      const ticks = game?.ticks ?? (compiled ? 50 : 12);
       $("profile").value = "auto";
-      $("rate").max = Math.max(3600, (game?.ticks ?? 12) * 60);
-      $("rate").value = (game?.ticks ?? 12) * 60;
+      $("rate").max = Math.max(3600, ticks * 60);
+      $("rate").value = ticks * 60;
       $("rate").oninput();
     }
     $("instructions").hidden = !game;
@@ -352,7 +362,12 @@ async function load(file) {
     bytes = data;
     $("local")?.remove();
     if (file) {
-      const option = new Option(file.name, "local", true, true);
+      const option = new Option(
+        compiled ? "Your program" : file.name,
+        name,
+        true,
+        true,
+      );
       option.id = "local";
       $("rom").add(option);
     }
@@ -452,7 +467,7 @@ Array.from(codes, (code, i) => {
 window.onkeydown = (e) => {
   if (
     $("library").open ||
-    e.target.matches("input:not([type=range])") ||
+    e.target.matches("input:not([type=range]), textarea") ||
     e.metaKey ||
     e.ctrlKey ||
     e.altKey ||
@@ -495,5 +510,10 @@ setupLibrary(
     };
   },
 );
+editor = setupEditor({
+  run: (bytes) => load(new File([bytes], "program.ch8"), true),
+  toggleBreakpoint: (pc) => toggle(pc),
+  breakpoints: () => debug?.breakpoints ?? new Set(),
+});
 load();
 requestAnimationFrame(loop);

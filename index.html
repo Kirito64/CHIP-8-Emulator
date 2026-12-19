@@ -8,9 +8,83 @@
   <main>
     <header>
       <h1><span>▟▘</span> CHIP-8</h1>
-      <output id="status">Loading</output>
+      <div class="row">
+        <output id="status">Loading</output>
+        <button id="coding" aria-pressed="false" aria-controls="code">
+          &lt;/&gt; Code
+        </button>
+      </div>
     </header>
     <div class="layout">
+      <section id="code" hidden aria-label="Code editor">
+        <div class="row">
+          <select id="example" aria-label="Load an example program">
+            <option value="">Examples…</option></select
+          ><button id="compile" title="⌘/Ctrl + Enter">▶ Compile &amp; run</button>
+        </div>
+        <div class="editor">
+          <div class="gutter" aria-hidden="true"><div></div></div>
+          <div class="code-area">
+            <div class="bar error" hidden></div>
+            <div class="bar here" hidden></div>
+            <pre id="highlight" aria-hidden="true"></pre>
+            <textarea
+              id="source"
+              aria-label="Chip C source code"
+              spellcheck="false"
+              autocapitalize="off"
+              autocomplete="off"
+              wrap="off"
+            ></textarea>
+          </div>
+        </div>
+        <p id="result" role="status"></p>
+        <details id="asm-panel" open>
+          <summary>Assembly · click a row for a breakpoint</summary>
+          <div id="asm"></div>
+        </details>
+        <details>
+          <summary>Variables</summary>
+          <div id="vars"></div>
+        </details>
+        <details>
+          <summary>Language reference</summary>
+          <div class="reference">
+            <p>
+              Every value is a <code>byte</code> (0–255, wraps). Declare
+              <code>byte x = 1;</code>, <code>const byte N = 4;</code>,
+              <code>byte table[8];</code> and
+              <code>sprite s = { 0x80, 0xC0 };</code> (1–15 rows, 8 wide).
+              Functions: <code>byte f(byte a) { return a; }</code>, no
+              recursion. Start in <code>void main()</code>.
+            </p>
+            <p>
+              <code>if else while do for break continue return</code> ·
+              <code>+ - * / % &amp; | ^ ~ &lt;&lt; &gt;&gt; == != &lt; &lt;= &gt; &gt;= &amp;&amp; || !</code>
+              · <code>+= -= ++ --</code>
+            </p>
+            <dl>
+              <dt>clear()</dt><dd>Clear the 64×32 screen</dd>
+              <dt>draw(s, x, y)</dt><dd>XOR a sprite; 1 if it erased a pixel</dd>
+              <dt>draw_digit(d, x, y)</dt><dd>Hex digit 0–F, 4×5 pixels</dd>
+              <dt>draw_number(n, x, y)</dt><dd>Three decimal digits</dd>
+              <dt>key(k)</dt><dd>1 while key <code>k</code> is held</dd>
+              <dt>wait_key()</dt><dd>Wait for a key press and return it</dd>
+              <dt>random(mask)</dt><dd>Random byte AND a constant mask</dd>
+              <dt>wait(frames)</dt><dd>Pause, 60 frames a second</dd>
+              <dt>set_delay(n), delay()</dt><dd>Write or read the delay timer</dd>
+              <dt>beep(frames)</dt><dd>Sound the buzzer</dd>
+            </dl>
+            <p>
+              Keys: <code>KEY_1</code>–<code>KEY_4</code>,
+              <code>KEY_Q</code>–<code>KEY_R</code>,
+              <code>KEY_A</code>–<code>KEY_F</code>,
+              <code>KEY_Z</code>–<code>KEY_V</code> name the computer key.
+              Click a line number to set a breakpoint on it.
+            </p>
+          </div>
+        </details>
+      </section>
       <section>
         <div class="row">
           <button id="browse">Library</button

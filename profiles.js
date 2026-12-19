@@ -26,5 +26,6 @@ export const profiles = {
   },
 };
 export function bundledProfile(name) {
+  if (name === "compiled") return "octo";
   return gameFor(name)?.profile ?? (name === "blinky" ? "chip48" : "vip");
 }
