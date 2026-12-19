@@ -97,7 +97,7 @@ let cpu,
   request = 0;
 let audio,
   gain,
-  enabled = false,
+  enabled = true,
   last = 0,
   clock = new Clock();
 
@@ -108,7 +108,8 @@ function sound() {
     const on = testing || Boolean(enabled && running && cpu?.sound);
     if (on === audible) return;
     audible = on;
-    gain.gain.setTargetAtTime(on ? 0.045 : 0, audio.currentTime, 0.003);
+    if (on && audio.state !== "running") audio.resume().catch(() => {});
+    gain.gain.setTargetAtTime(on ? 0.15 : 0, audio.currentTime, 0.003);
   }
 }
 async function unlock() {
@@ -141,9 +142,13 @@ $("tone").onclick = async () => {
 $("audio").onclick = async () => {
   if (!(await unlock())) return;
   enabled = !enabled;
-  $("audio").textContent = enabled ? "Sound on" : "Sound off";
+  $("audio").textContent = enabled ? "Mute" : "Unmute";
+  $("audio").setAttribute("aria-pressed", String(!enabled));
   sound();
 };
+// Browsers only start audio after a user gesture, so unlock on the first one.
+for (const type of ["pointerdown", "keydown"])
+  window.addEventListener(type, () => unlock().then(sound), { once: true });
 function showMemory() {
   if (follow) page = Math.min(4032, cpu.pc & ~63);
   $("follow").classList.toggle("on", follow);

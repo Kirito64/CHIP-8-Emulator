@@ -8,7 +8,8 @@ Fishie starts automatically. Select Blinky, drop a ROM on the page, or choose
 **Load ROM** to open a local binary (2–3584 bytes). Files stay on your device.
 Use the fullscreen button beside the program selector and Esc to exit.
 **Display & audio** offers foreground and background colours and a short test
-tone. Click **Sound off** to enable the ROM buzzer.
+tone. The ROM buzzer is on by default and starts after your first click or key
+press (browsers block audio until then). Click **Mute** to silence it.
 
 ## Cloudflare Workers
 
@@ -137,6 +138,6 @@ TIMENDUS_BIN=/path/to/chip8-test-suite/bin bun test
 
 The extra tests compare frame checksums against visually checked logo, Corax+,
 flags, classic quirks and key-wait screens. They also check key-down and key-up
-display changes and the SOS sound timer pattern. To check audio by ear, enable
-sound and load `7-beep.ch8`. Listen for three short, three long and three short
-tones. Test 8 covers extended scrolling instructions.
+display changes and the SOS sound timer pattern. To check audio by ear, load
+`7-beep.ch8`. Listen for three short, three long and three short tones.
+Test 8 covers extended scrolling instructions.
