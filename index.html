@@ -1,0 +1,134 @@
+<!doctype html>
+<html lang="en">
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>CHIP-8 Emulator</title>
+  <link rel="stylesheet" href="./style.css" />
+  <script type="module" src="./app.js"></script>
+  <main>
+    <header>
+      <h1><span>▟▘</span> CHIP-8</h1>
+      <output id="status">Loading</output>
+    </header>
+    <div class="layout">
+      <section>
+        <div class="row">
+          <button id="browse">Library</button
+          ><select id="rom" aria-label="Program">
+            <option value="fishie.ch8">Fishie</option>
+            <option value="blinky">Blinky</option>
+          </select>
+          <button id="full" title="Fullscreen display" aria-label="Fullscreen">
+            ⛶</button
+          ><button id="open">↑ Load ROM</button
+          ><input type="file" hidden id="file" />
+        </div>
+        <p id="instructions" hidden></p>
+        <div id="screen" class="screen" title="Drop a ROM here">
+          <canvas width="64" height="32" aria-label="CHIP-8 display"></canvas>
+        </div>
+        <div class="row controls">
+          <button id="play">Pause</button><button id="step">Step</button
+          ><button id="reset">Reset</button>
+          <button id="audio">Sound off</button>
+        </div>
+        <p id="message" role="alert"></p>
+        <label
+          >CPU speed <output id="speed"></output
+          ><input
+            id="rate"
+            type="range"
+            min="120"
+            max="3600"
+            value="720"
+            step="60"
+        /></label>
+        <details>
+          <summary>Compatibility · <output id="mode"></output></summary>
+          <select id="profile" aria-label="Profile">
+            <option value="auto">Automatic</option>
+            <option value="octo">Octo CHIP-8</option>
+            <option value="vip">Original CHIP-8 / COSMAC VIP</option>
+            <option value="chip48">CHIP-48</option>
+          </select>
+          <div id="quirks"></div>
+          <small>Changes restart the ROM.</small>
+        </details>
+        <details id="debug">
+          <summary>Debugger</summary>
+          <div class="row">
+            <button id="over">Step over</button
+            ><button id="out">Step out</button>
+            <input
+              id="bp"
+              aria-label="Breakpoint address"
+              placeholder="200"
+              maxlength="3"
+            /><button id="toggle">Toggle BP</button>
+          </div>
+          <small id="points"></small>
+          <pre id="listing"></pre>
+          <details>
+            <summary>History &amp; call stack</summary>
+            <pre id="stack"></pre>
+            <pre id="history"></pre>
+          </details>
+          <small>P play / pause · N step · O over · U out · B breakpoint</small>
+        </details>
+        <details>
+          <summary>Display &amp; audio</summary>
+          <div class="row">
+            <label>Pixels<input id="ink" type="color" value="#94ffcc" /></label
+            ><label
+              >Screen<input id="paper" type="color" value="#081312" /></label
+            ><button id="tone">Test tone</button>
+          </div>
+        </details>
+        <h2>Keypad</h2>
+        <div id="pad"></div>
+      </section>
+      <aside>
+        <h2>CPU state</h2>
+        <div id="state"></div>
+        <h2>Registers</h2>
+        <div id="regs"></div>
+        <h2>Memory <button id="follow">Follow PC</button></h2>
+        <div class="row">
+          <button id="prev" aria-label="Previous page">−</button
+          ><label
+            >0x<input
+              id="address"
+              maxlength="3"
+              aria-label="Hex address"
+              value="200" /></label
+          ><button id="next" aria-label="Next page">+</button>
+        </div>
+        <pre id="memory"></pre>
+      </aside>
+    </div>
+  </main>
+  <dialog id="library" aria-labelledby="library-title">
+    <div class="row">
+      <h2 id="library-title">Game library</h2>
+      <button id="close" aria-label="Close library">×</button>
+    </div>
+    <input
+      type="search"
+      aria-label="Search games"
+      placeholder="Search games, genres or authors"
+      autofocus
+    />
+    <div class="games"></div>
+    <p hidden>No matching games.</p>
+    <small
+      >Six CC0 games from the
+      <a
+        href="https://github.com/JohnEarnest/chip8Archive"
+        target="_blank"
+        rel="noopener"
+        >CHIP-8 Archive</a
+      >
+      · Select a game to play</small
+    >
+  </dialog>
+</html>
